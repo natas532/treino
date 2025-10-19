@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Plano de Treino & Dieta</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+      margin: 0;
+      padding: 20px;
+      color: #333;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    }
+
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+      color: #2c3e50;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #28a745;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 18px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      background: #218838;
+    }
+
+    #result {
+      margin-top: 25px;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      text-align: center;
+      display: none;
+    }
+
+    #result h2 {
+      color: #28a745;
+    }
+
+    #result p {
+      font-size: 18px;
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🏋️‍♂️ Plano de Treino & Dieta</h1>
+    <p>Insira seus dados para calcular sua necessidade calórica diária.</p>
+
+    <div class="form-group">
+      <label for="age">Idade (anos):</label>
+      <input type="number" id="age" min="15" max="100" required>
+    </div>
+
+    <div class="form-group">
+      <label for="weight">Peso (kg):</label>
+      <input type="number" id="weight" min="30" max="200" step="0.1" required>
+    </div>
+
+    <div class="form-group">
+      <label for="height">Altura (cm):</label>
+      <input type="number" id="height" min="100" max="250" required>
+    </div>
+
+    <div class="form-group">
+      <label for="gender">Sexo:</label>
+      <select id="gender" required>
+        <option value="">Selecione</option>
+        <option value="male">Masculino</option>
+        <option value="female">Feminino</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="activity">Nível de Atividade Física:</label>
+      <select id="activity" required>
+        <option value="">Selecione</option>
+        <option value="1.2">Sedentário (pouco ou nenhum exercício)</option>
+        <option value="1.375">Leve (exercício leve 1–3 dias/semana)</option>
+        <option value="1.55">Moderado (exercício moderado 3–5 dias/semana)</option>
+        <option value="1.725">Intenso (exercício intenso 6–7 dias/semana)</option>
+        <option value="1.9">Muito intenso (treino 2x/dia ou físico pesado)</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="goal">Objetivo:</label>
+      <select id="goal" required>
+        <option value="">Selecione</option>
+        <option value="lose">Perder peso</option>
+        <option value="maintain">Manter peso</option>
+        <option value="gain">Ganhar massa muscular</option>
+      </select>
+    </div>
+
+    <button onclick="calculateCalories()">Calcular Calorias</button>
+
+    <div id="result">
+      <h2>Seu Plano Nutricional</h2>
+      <p id="caloriesText"></p>
+      <p id="goalText"></p>
+    </div>
+  </div>
+
+  <script>
+    function calculateCalories() {
+      // Pega os valores dos campos
+      const age = parseFloat(document.getElementById('age').value);
+      const weight = parseFloat(document.getElementById('weight').value);
+      const height = parseFloat(document.getElementById('height').value);
+      const gender = document.getElementById('gender').value;
+      const activity = parseFloat(document.getElementById('activity').value);
+      const goal = document.getElementById('goal').value;
+
+      // Validação
+      if (!age || !weight || !height || !gender || !activity || !goal) {
+        alert('Por favor, preencha todos os campos.');
+        return;
+      }
+
+      // Calcula TMB (Taxa Metabólica Basal)
+      let tmb;
+      if (gender === 'male') {
+        tmb = 10 * weight + 6.25 * height - 5 * age + 5;
+      } else {
+        tmb = 10 * weight + 6.25 * height - 5 * age - 161;
+      }
+
+      // Calcula calorias diárias com base na atividade
+      let dailyCalories = tmb * activity;
+
+      // Ajusta pelo objetivo
+      let adjustedCalories;
+      let goalMessage;
+
+      if (goal === 'lose') {
+        adjustedCalories = dailyCalories - 500;
+        goalMessage = 'Para perder peso de forma saudável, consuma cerca de';
+      } else if (goal === 'gain') {
+        adjustedCalories = dailyCalories + 500;
+        goalMessage = 'Para ganhar massa muscular, consuma cerca de';
+      } else {
+        adjustedCalories = dailyCalories;
+        goalMessage = 'Para manter seu peso atual, consuma cerca de';
+      }
+
+      // Arredonda para número inteiro
+      adjustedCalories = Math.round(adjustedCalories);
+
+      // Exibe o resultado
+      document.getElementById('caloriesText').textContent = `${adjustedCalories} calorias por dia.`;
+      document.getElementById('goalText').textContent = goalMessage;
+      document.getElementById('result').style.display = 'block';
+    }
+  </script>
+</body>
+</html>
